@@ -33,7 +33,7 @@ resource "azurerm_monitor_diagnostic_setting" "metrics_diagnostic_setting" {
   log_analytics_workspace_id     = var.log_workspace_id
   log_analytics_destination_type = "Dedicated"
 
-  metric {
+  enabled_metric {
     category = "AllMetrics"
   }
 }

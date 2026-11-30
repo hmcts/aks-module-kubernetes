@@ -43,6 +43,9 @@ resource "azurerm_kubernetes_cluster" "kubernetes_cluster" {
   azure_policy_enabled      = var.azure_policy_enabled
 
   sku_tier = var.sku_tier
+  node_provisioning_profile {
+    mode = "Manual"
+  }
   default_node_pool {
     name                         = var.enable_user_system_nodepool_split == true ? "system" : "nodepool"
     only_critical_addons_enabled = var.enable_user_system_nodepool_split == true ? true : false
@@ -197,7 +200,7 @@ resource "azurerm_kubernetes_cluster_node_pool" "additional_node_pools" {
   orchestrator_version    = var.kubernetes_cluster_version
   vnet_subnet_id          = data.azurerm_subnet.aks.id
   node_public_ip_enabled  = var.node_public_ip_enabled
-  fips_enabled            = var.fips_enabled
+  fips_enabled            = try(each.value.fips_enabled, var.fips_enabled)
   host_encryption_enabled = var.host_encryption_enabled
   tags                    = var.tags
   zones                   = var.availability_zones
@@ -215,6 +218,14 @@ resource "azurerm_kubernetes_cluster_node_pool" "additional_node_pools" {
     ignore_changes = [
       windows_profile,
     ]
+    precondition {
+      condition = (
+        lookup(each.value, "os_type", "Linux") != "Windows" ||
+        tonumber(split(".", var.kubernetes_cluster_version)[1]) < 37 ||
+        try(each.value.os_sku, null) == "Windows2025"
+      )
+      error_message = "Windows node pools must set os_sku = \"Windows2025\" before the cluster can run Kubernetes 1.37 or later."
+    }
   }
 
   dynamic "windows_profile" {
