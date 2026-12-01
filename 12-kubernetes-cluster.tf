@@ -133,6 +133,7 @@ resource "azurerm_kubernetes_cluster" "kubernetes_cluster" {
   lifecycle {
     ignore_changes = [
       windows_profile,
+      upgrade_override,
     ]
     precondition {
       // Error if enable_automatic_channel_upgrade_patch is true and the Kubernetes version includes the patch version
