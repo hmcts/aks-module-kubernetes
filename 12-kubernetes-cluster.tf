@@ -219,14 +219,6 @@ resource "azurerm_kubernetes_cluster_node_pool" "additional_node_pools" {
     ignore_changes = [
       windows_profile,
     ]
-    precondition {
-      condition = (
-        lookup(each.value, "os_type", "Linux") != "Windows" ||
-        tonumber(split(".", var.kubernetes_cluster_version)[1]) < 37 ||
-        try(each.value.os_sku, null) == "Windows2025"
-      )
-      error_message = "Windows node pools must set os_sku = \"Windows2025\" before the cluster can run Kubernetes 1.37 or later."
-    }
   }
 
   dynamic "windows_profile" {
